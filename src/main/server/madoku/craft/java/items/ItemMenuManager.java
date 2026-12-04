@@ -26,8 +26,8 @@ public final class ItemMenuManager {
 
 	public static void initialize() {
 		if (initialized) return;
-		PayloadTypeRegistry.serverboundPlay().register(OpenItemMenuPayload.TYPE, OpenItemMenuPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(UpgradeItemPayload.TYPE, UpgradeItemPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(OpenItemMenuPayload.TYPE, OpenItemMenuPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(UpgradeItemPayload.TYPE, UpgradeItemPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OpenItemMenuPayload.TYPE, (payload, context) ->
 			context.player().openMenu(new SimpleMenuProvider(
 				(containerId, inventory, player) -> new ItemMenu(containerId, inventory),

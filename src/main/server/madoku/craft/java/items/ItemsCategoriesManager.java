@@ -11,7 +11,6 @@ import madoku.craft.java.core.json.JSONTypeAPIManager;
 import madoku.craft.java.core.json.JSONAPIManager;
 import madoku.craft.java.core.runtime.AdaptiveIntervalAPIManager;
 import madoku.craft.java.core.sync.SyncConfigAPIManager;
-import madoku.craft.mixin.item.ItemBuiltInRegistryHolderAccessor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentMap;
@@ -2125,7 +2124,7 @@ public final class ItemsCategoriesManager {
 			Item item = entry.getKey();
 			DataComponentMap components = entry.getValue();
 			if (item == null || components == null) continue;
-			((ItemComponentsAccessor) ((ItemBuiltInRegistryHolderAccessor) item).madokuCraft$getBuiltInRegistryHolder())
+			((ItemComponentsAccessor) (Object) item)
 				.madokuCraft$bindComponents(components);
 		}
 	}
@@ -2167,7 +2166,7 @@ public final class ItemsCategoriesManager {
 		}
 
 		if (changed) {
-			((ItemComponentsAccessor) ((ItemBuiltInRegistryHolderAccessor) item).madokuCraft$getBuiltInRegistryHolder())
+			((ItemComponentsAccessor) (Object) item)
 				.madokuCraft$bindComponents(builder.build());
 		}
 	}
@@ -2236,7 +2235,7 @@ public final class ItemsCategoriesManager {
 		}
 
 		if (changed) {
-			((ItemComponentsAccessor) ((ItemBuiltInRegistryHolderAccessor) item).madokuCraft$getBuiltInRegistryHolder())
+			((ItemComponentsAccessor) (Object) item)
 				.madokuCraft$bindComponents(builder.build());
 		}
 	}
@@ -2291,7 +2290,7 @@ public final class ItemsCategoriesManager {
 		DataComponentMap.Builder builder = DataComponentMap.builder().addAll(base);
 		builder.set(DataComponents.FOOD, food);
 		builder.set(DataComponents.CONSUMABLE, consumable);
-		((ItemComponentsAccessor) ((ItemBuiltInRegistryHolderAccessor) item).madokuCraft$getBuiltInRegistryHolder())
+		((ItemComponentsAccessor) (Object) item)
 			.madokuCraft$bindComponents(builder.build());
 	}
 
@@ -2467,10 +2466,10 @@ public final class ItemsCategoriesManager {
 		AttackRange baseline = current != null ? current : DEFAULT_REACH;
 		CategoriesToolManager.ReachProfile reach = profile.reach();
 		return new AttackRange(
-			valueOrDefault(reach.minRange(), baseline.minReach()),
-			valueOrDefault(reach.maxRange(), baseline.maxReach()),
-			valueOrDefault(reach.minCreativeRange(), baseline.minCreativeReach()),
-			valueOrDefault(reach.maxCreativeRange(), baseline.maxCreativeReach()),
+			valueOrDefault(reach.minRange(), baseline.minRange()),
+			valueOrDefault(reach.maxRange(), baseline.maxRange()),
+			valueOrDefault(reach.minCreativeRange(), baseline.minCreativeRange()),
+			valueOrDefault(reach.maxCreativeRange(), baseline.maxCreativeRange()),
 			valueOrDefault(reach.hitboxMargin(), baseline.hitboxMargin()),
 			valueOrDefault(reach.mobFactor(), baseline.mobFactor())
 		);

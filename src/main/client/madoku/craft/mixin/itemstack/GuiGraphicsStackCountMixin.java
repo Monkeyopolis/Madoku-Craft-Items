@@ -2,7 +2,7 @@ package madoku.craft.mixin.itemstack;
 
 import madoku.craft.java.items.ItemsStacksAPIManager;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Final;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(GuiGraphicsExtractor.class)
+@Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsStackCountMixin {
 	private static final float STACK_COUNT_DEFAULT_SCALE = 1.0f;
 	private static final int STACK_COUNT_DEFAULT_TEXT_LENGTH = 2;
@@ -23,17 +23,17 @@ public abstract class GuiGraphicsStackCountMixin {
 	private Matrix3x2fStack pose;
 
 	@Shadow
-	public abstract void text(Font font, String text, int x, int y, int color, boolean shadow);
+	public abstract void drawString(Font font, String text, int x, int y, int color, boolean shadow);
 
 	@Redirect(
-		method = "itemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+		method = "renderItemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V"
+			target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V"
 		)
 	)
 	private void madokuCraft$scaleLargeStackCounts(
-		GuiGraphicsExtractor guiGraphics,
+		GuiGraphics guiGraphics,
 		Font font,
 		String text,
 		int x,
@@ -54,7 +54,7 @@ public abstract class GuiGraphicsStackCountMixin {
 
 		float scale = resolveScale(renderedText);
 		if (scale >= 0.999f) {
-			this.text(font, renderedText, drawX, y, color, shadow);
+			this.drawString(font, renderedText, drawX, y, color, shadow);
 			return;
 		}
 
@@ -64,7 +64,7 @@ public abstract class GuiGraphicsStackCountMixin {
 		this.pose.translate((float) (drawX + width), bottomY);
 		this.pose.scale(scale, scale);
 		this.pose.translate((float) (-drawX - width), -bottomY);
-		this.text(font, renderedText, drawX, y, color, shadow);
+		this.drawString(font, renderedText, drawX, y, color, shadow);
 		this.pose.popMatrix();
 	}
 

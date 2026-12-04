@@ -1,6 +1,6 @@
 package madoku.craft.java.items;
 
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -46,7 +46,7 @@ public final class CustomItemsManager {
 	public static void initialize() {
 		if (initialized) return;
 		initialized = true;
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(output -> {
 			output.accept(SWEET_BERRY_COOKIE);
 			output.accept(COOKED_TROPICAL_FISH);
 			output.accept(BOWL_OF_MELON);
