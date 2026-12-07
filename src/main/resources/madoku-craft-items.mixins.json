@@ -4,6 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
 	"item.FoodStatusEffectDurationMixin",
+	"item.FuelValuesMixin",
+	"item.CraftingMenuFoodSyncMixin",
+	"itemstack.PatchedDataComponentMapAccessor",
     "itemstack.ContainerStackLimitMixin",
     "itemstack.ItemStackCodecMixin",
     "itemstack.ItemStackDurabilityLoreMixin",

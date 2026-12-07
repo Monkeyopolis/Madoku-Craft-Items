@@ -9,15 +9,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemStack.class)
-public interface ItemStackMaxSizeMixin {
+public abstract class ItemStackMaxSizeMixin {
 	@Inject(method = "getMaxStackSize", at = @At("RETURN"), cancellable = true)
 	private void madokuCraft$adjustMaxStackSize(CallbackInfoReturnable<Integer> cir) {
 		if (!((Object) this instanceof ItemStack stack)) {
 			return;
 		}
 		int original = cir.getReturnValue();
-		int adjusted = ItemsStacksAPIManager.adjustStackLimit(original);
-		adjusted = ItemsCategoriesAPIManager.applySingleStackRule(stack, adjusted);
+		int stackAdjusted = ItemsStacksAPIManager.adjustStackLimit(original);
+		int adjusted = ItemsCategoriesAPIManager.applySingleStackRule(stack, stackAdjusted);
 		if (adjusted != original) {
 			cir.setReturnValue(adjusted);
 		}

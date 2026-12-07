@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import madoku.craft.mixin.item.ItemComponentsAccessor;
+import madoku.craft.mixin.itemstack.PatchedDataComponentMapAccessor;
 import madoku.craft.java.core.json.JSONFormatAPIManager;
 import madoku.craft.java.core.json.JSONTypeAPIManager;
 import madoku.craft.java.core.json.JSONAPIManager;
@@ -14,8 +15,10 @@ import madoku.craft.java.core.sync.SyncConfigAPIManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -373,37 +376,61 @@ public final class ItemsCategoriesManager {
 		return changed;
 	}
 
-	private static boolean normalizeManagedFoodStack(ItemStack stack) {
+	public static boolean normalizeManagedFoodStack(ItemStack stack) {
 		if (stack == null || stack.isEmpty() || !isFoodCategoryItem(stack.getItem())) {
 			return false;
 		}
 
-		DataComponentMap prototype = stack.getPrototype();
-		if (prototype == null) {
+		DataComponentMap currentPrototype = stack.getItem().components();
+		if (currentPrototype == null) {
 			return false;
 		}
 
-		boolean changed = false;
-		changed |= replaceComponentFromPrototype(stack, prototype, DataComponents.FOOD);
-		changed |= replaceComponentFromPrototype(stack, prototype, DataComponents.CONSUMABLE);
-		return changed;
+		DataComponentMap stackComponents = stack.getComponents();
+		DataComponentPatch.Builder patch = DataComponentPatch.builder();
+		Set<DataComponentType<?>> componentTypes = new LinkedHashSet<>();
+		componentTypes.addAll(currentPrototype.keySet());
+		componentTypes.addAll(stackComponents.keySet());
+		for (DataComponentType<?> componentType : componentTypes) {
+			addRebasedComponent(patch, componentType, stackComponents, currentPrototype);
+		}
+
+		DataComponentPatch normalizedPatch = patch.build();
+		PatchedDataComponentMap components = (PatchedDataComponentMap) stackComponents;
+		PatchedDataComponentMapAccessor componentAccessor = (PatchedDataComponentMapAccessor) (Object) components;
+		if (Objects.equals(componentAccessor.madokuCraft$getPrototype(), currentPrototype)
+			&& Objects.equals(stack.getComponentsPatch(), normalizedPatch)) {
+			return false;
+		}
+
+		componentAccessor.madokuCraft$setPrototype(currentPrototype);
+		components.restorePatch(normalizedPatch);
+		return true;
 	}
 
-	private static <T> boolean replaceComponentFromPrototype(
-		ItemStack stack,
-		DataComponentMap prototype,
-		DataComponentType<T> componentType
+	private static <T> void addRebasedComponent(
+		DataComponentPatch.Builder patch,
+		DataComponentType<T> componentType,
+		DataComponentMap stackComponents,
+		DataComponentMap currentPrototype
 	) {
-		if (stack == null || prototype == null || componentType == null) {
-			return false;
+		T stackValue = stackComponents.get(componentType);
+		T prototypeValue = currentPrototype.get(componentType);
+		if (isManagedFoodComponent(componentType) && stackValue == null) {
+			stackValue = prototypeValue;
 		}
+		if (Objects.equals(stackValue, prototypeValue)) {
+			return;
+		}
+		if (stackValue == null) {
+			patch.remove(componentType);
+		} else {
+			patch.set(componentType, stackValue);
+		}
+	}
 
-		T prototypeValue = prototype.get(componentType);
-		if (prototypeValue == null || Objects.equals(stack.get(componentType), prototypeValue)) {
-			return false;
-		}
-		stack.set(componentType, prototypeValue);
-		return true;
+	private static boolean isManagedFoodComponent(DataComponentType<?> componentType) {
+		return componentType == DataComponents.FOOD || componentType == DataComponents.CONSUMABLE;
 	}
 
 	private static boolean syncInventoryComponents(ServerPlayer player) {
@@ -835,7 +862,6 @@ public final class ItemsCategoriesManager {
 				ItemsCategoriesManager::isSupportedFuelItemFile,
 				null
 			);
-
 			Map<String, JsonObject> normalizedOther = JSONFormatAPIManager.ensureManagedFolder(
 				otherDirectory,
 				ItemsConfigManager.buildDefaultOtherFileDefaults(),

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ItemStack.class)
 public abstract class ItemStackCodecMixin {
 	@Redirect(
-		method = "method_58092",
+		method = "method_57371",
 		at = @At(
 			value = "INVOKE",
 			target = "Lnet/minecraft/util/ExtraCodecs;intRange(II)Lcom/mojang/serialization/Codec;"

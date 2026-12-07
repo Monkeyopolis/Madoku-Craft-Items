@@ -1,5 +1,6 @@
 package madoku.craft.java.items;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import madoku.craft.java.core.menu.MenuScreen;
 import madoku.craft.java.core.menu.MenuSoundManager;
 import madoku.craft.java.items.ItemPayloadAPIManager.UpgradeItemPayload;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** Dedicated screen for item-level upgrade inputs. */
@@ -110,8 +112,39 @@ public final class ItemMenuScreen extends AbstractContainerScreen<ItemMenu> {
 	}
 
 	@Override
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.render(graphics, mouseX, mouseY, partialTick);
+		graphics.nextStratum();
+		renderTooltip(graphics, mouseX, mouseY);
+	}
+
+	@Override
+	protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+		for (Slot slot : getMenu().slots) {
+			if (!slot.isActive() || !slot.hasItem()) {
+				continue;
+			}
+			if (contains(leftPos + slot.x, topPos + slot.y, 16, 16, mouseX, mouseY)) {
+				graphics.setTooltipForNextFrame(this.font, slot.getItem(), mouseX, mouseY);
+				return;
+			}
+		}
+
+		ItemMenu.UpgradeRequirements requirements = getMenu().getUpgradeRequirements();
+		int[] ingredientX = {ItemMenu.ITEM_REQUIREMENT_SLOT_X, ItemMenu.EXPERIENCE_REQUIREMENT_SLOT_X, ItemMenu.ESSENCE_REQUIREMENT_SLOT_X};
+		for (int index = 0; index < requirements.ingredients().size() && index < ingredientX.length; index++) {
+			if (contains(leftPos + ingredientX[index], topPos + ItemMenu.REQUIREMENT_SLOT_Y, 16, 16, mouseX, mouseY)) {
+				graphics.setTooltipForNextFrame(this.font, new ItemStack(requirements.ingredients().get(index).item()), mouseX, mouseY);
+				return;
+			}
+		}
+
+		super.renderTooltip(graphics, mouseX, mouseY);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != 1) return super.mouseClicked(event, doubleClick);
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
 		int mouseX = (int) event.x();
 		int mouseY = (int) event.y();
 		if (contains(leftPos + EXIT_X, topPos + EXIT_Y, EXIT_SIZE, EXIT_SIZE, mouseX, mouseY)) {
