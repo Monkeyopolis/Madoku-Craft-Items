@@ -36,7 +36,7 @@ public final class ItemMenu extends AbstractContainerMenu {
 
 	public ItemMenu(int containerId, Inventory playerInventory) {
 		super(ItemMenuManager.ITEM_MENU, containerId);
-		this.addSlot(new Slot(upgradeInventory, 0, TARGET_SLOT_X, TARGET_SLOT_Y) {
+		this.addSlot(new Slot(upgradeInventory, 0, TARGET_SLOT_X, TARGET_SLOT_Y, Slot.Section.INPUT) {
 			@Override public boolean mayPlace(ItemStack stack) { return isValidItem(stack); }
 			@Override public int getMaxStackSize() { return 1; }
 		});
@@ -46,10 +46,10 @@ public final class ItemMenu extends AbstractContainerMenu {
 
 		for (int inventoryIndex = 9; inventoryIndex < 36; inventoryIndex++) {
 			int slot = inventoryIndex - 9;
-			this.addSlot(new Slot(playerInventory, inventoryIndex, 8 + slot % 9 * 18, 134 + slot / 9 * 18));
+			this.addSlot(new Slot(playerInventory, inventoryIndex, 8 + slot % 9 * 18, 134 + slot / 9 * 18, Slot.Section.INVENTORY));
 		}
 		for (int hotbarIndex = 0; hotbarIndex < 9; hotbarIndex++) {
-			this.addSlot(new Slot(playerInventory, hotbarIndex, 8 + hotbarIndex * 18, 192));
+			this.addSlot(new Slot(playerInventory, hotbarIndex, 8 + hotbarIndex * 18, 192, Slot.Section.HOTBAR));
 		}
 	}
 
@@ -211,7 +211,7 @@ public final class ItemMenu extends AbstractContainerMenu {
 	}
 
 	private Slot displayOnlySlot(int inventoryIndex, int x, int y) {
-		return new Slot(upgradeInventory, inventoryIndex, x, y) {
+		return new Slot(upgradeInventory, inventoryIndex, x, y, Slot.Section.RESULT) {
 			@Override public boolean mayPlace(ItemStack stack) { return false; }
 			@Override public boolean mayPickup(Player player) { return false; }
 		};

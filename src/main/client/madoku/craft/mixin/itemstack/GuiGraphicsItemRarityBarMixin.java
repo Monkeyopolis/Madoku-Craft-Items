@@ -1,9 +1,10 @@
 package madoku.craft.mixin.itemstack;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import madoku.craft.java.items.ItemsAPIManager;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -53,7 +54,7 @@ public abstract class GuiGraphicsItemRarityBarMixin {
 		int barY = y + DURABILITY_BAR_Y_OFFSET;
 		int fillWidth = stack.getBarWidth();
 		int fillColor = stack.getBarColor() | 0xFF000000;
-		context.fill(RenderPipelines.GUI, barX, barY, barX + DURABILITY_BAR_MAX_WIDTH, barY + DURABILITY_BAR_BG_HEIGHT, DURABILITY_BAR_BG_COLOR);
-		context.fill(RenderPipelines.GUI, barX, barY, barX + fillWidth, barY + DURABILITY_BAR_FILL_HEIGHT, fillColor);
+		context.fill(GuiPipeline.DEFAULT, barX, barY, barX + DURABILITY_BAR_MAX_WIDTH, barY + DURABILITY_BAR_BG_HEIGHT, DURABILITY_BAR_BG_COLOR);
+		context.fill(GuiPipeline.DEFAULT, barX, barY, barX + fillWidth, barY + DURABILITY_BAR_FILL_HEIGHT, fillColor);
 	}
 }

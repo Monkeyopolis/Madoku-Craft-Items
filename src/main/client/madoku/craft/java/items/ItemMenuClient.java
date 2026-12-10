@@ -4,7 +4,10 @@ import madoku.craft.java.core.menu.MenuAPIManager;
 import madoku.craft.java.core.menu.MenuEntry;
 import madoku.craft.java.items.ItemPayloadAPIManager.OpenItemMenuPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 
 /** Registers the Items route in Core's main menu. */
@@ -15,7 +18,8 @@ public final class ItemMenuClient {
 
 	public static void initialize() {
 		if (initialized) return;
-		MenuScreens.register(ItemMenuManager.ITEM_MENU, ItemMenuScreen::new);
+		MenuScreens.ScreenConstructor<ItemMenu, ItemMenuScreen> screenConstructor = ItemMenuScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ItemMenuManager.ITEM_MENU), screenConstructor);
 		MenuAPIManager.registerEntry(new MenuEntry(
 			"items",
 			"menu.madoku-craft.items",
